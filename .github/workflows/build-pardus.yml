@@ -24,7 +24,7 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends python3 python3-venv python3-tk binutils
+          apt-get install -y --no-install-recommends python3 python3-venv python3-tk binutils libpython3-dev libpython3.11
           rm -rf /var/lib/apt/lists/*
 
       - name: Verify syntax and build onefile binary
