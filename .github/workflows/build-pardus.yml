@@ -1,0 +1,49 @@
+name: Build Pardus Onefile Binary
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-pardus-x86_64:
+    runs-on: ubuntu-latest
+    container: debian:12
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 python3-venv python3-tk binutils
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Verify syntax and build onefile binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile veyon_lab_yardimcisi.py
+          python3 -m venv .build-venv
+          source .build-venv/bin/activate
+          pip install --upgrade pip
+          pip install pyinstaller
+          pyinstaller --onefile --windowed --name veyon_lab_yardimcisi veyon_lab_yardimcisi.py
+          chmod +x dist/veyon_lab_yardimcisi
+          ls -lh dist/veyon_lab_yardimcisi
+          ldd --version | head -n 1 || true
+
+      - name: Upload Pardus binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyon_lab_yardimcisi-pardus-x86_64
+          path: dist/veyon_lab_yardimcisi
+          if-no-files-found: error
